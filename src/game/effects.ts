@@ -88,8 +88,8 @@ export class Effects {
     });
     if (marked) this.marks.geometry.attributes.position.needsUpdate = this.marks.geometry.attributes.color.needsUpdate = true;
     this.puffs.forEach((p, i) => {
-      if (p.life <= 0) { this.look[i * 3 + 1] = 0; this.look[i * 3] = 0; return; }
-      p.life -= dt;
+      p.life = Math.max(0, p.life - dt);
+      if (!p.life) { this.look[i * 3 + 1] = 0; this.look[i * 3] = 0; return; }
       const u = 1 - p.life / p.span;
       p.v.multiplyScalar(1 - 1.6 * dt);
       this.pos[i * 3] += p.v.x * dt; this.pos[i * 3 + 1] += p.v.y * dt; this.pos[i * 3 + 2] += p.v.z * dt;
