@@ -9,7 +9,6 @@ import { Beat } from '@/game/beat';
 import { Game } from '@/game/game';
 import { guard } from '@/game/guard';
 import { get, set, useGame } from '@/game/store';
-import { Meter } from './Meter';
 
 const DPR = { high: 1.75, medium: 1.2, low: 0.9 };
 /** Most pixels to start with on Automatic. A 5K screen has over twice as many, more than most computers can keep up with. */
@@ -85,7 +84,6 @@ function Runner({ onReady }: { onReady: (g: Game) => void }) {
 }
 
 export function World({ onReady }: { onReady: (g: Game) => void }) {
-  const meter = useRef<HTMLParagraphElement>(null), [measure] = useState(() => new URLSearchParams(location.search).has('fps'));
   const [supported] = useState(() => {
     try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; }
   });
@@ -94,16 +92,12 @@ export function World({ onReady }: { onReady: (g: Game) => void }) {
   }, [supported]);
   if (!supported) return null;
   return (
-    <>
-      <Canvas
-        className="world" aria-hidden shadows={{ type: THREE.PCFShadowMap }} dpr={[0.75, DPR.high]}
-        gl={{ antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance', toneMapping: THREE.ACESFilmicToneMapping }}
-        camera={{ fov: 50, near: 0.2, far: 1300, position: [0, 2, -6] }}
-      >
-        <Runner onReady={onReady} />
-        {measure && <Meter out={meter} />}
-      </Canvas>
-      {measure && <p className="meter" ref={meter} />}
-    </>
+    <Canvas
+      className="world" aria-hidden shadows={{ type: THREE.PCFShadowMap }} dpr={[0.75, DPR.high]}
+      gl={{ antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance', toneMapping: THREE.ACESFilmicToneMapping }}
+      camera={{ fov: 50, near: 0.2, far: 1300, position: [0, 2, -6] }}
+    >
+      <Runner onReady={onReady} />
+    </Canvas>
   );
 }

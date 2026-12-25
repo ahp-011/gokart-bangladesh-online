@@ -43,7 +43,7 @@ Nothing to install and no account. You need a computer with a keyboard or a game
 
 ![A concrete barrier narrows the track on the Fast level](docs/hurdles.jpg)
 
-**Tips:** brake before the corner, not in it. Stay off the sand, because it slows you down. If the game is not smooth, choose a lower setting under **Graphics** in the menu. To see the speed in frames per second, add `?fps` to the end of the game's address.
+**Tips:** brake before the corner, not in it. Stay off the sand, because it slows you down. If the game is not smooth, choose a lower setting under **Graphics** in the menu.
 
 ## Race with friends
 
