@@ -1,19 +1,104 @@
 # GoKart Bangladesh
 
-A 3D go-kart race for the browser, set at the GoKart Courtside track in Dhaka: three laps, six karts, three levels.
-Race computer drivers alone, or up to six friends in a room with a code. Built with Next.js, React Three Fiber and Three.js.
+**A 3D go-kart race you play in your browser, on the GoKart Courtside track in Dhaka.**
+Race five computer drivers, or get a code and race up to five friends, each from their own home.
 
-## Run it
+### [▶ Play it now: gokart-bangladesh-online.vercel.app](https://gokart-bangladesh-online.vercel.app/)
 
-    npm install
-    npm run dev            # http://localhost:3000
-    npm run build          # the whole game as a static site, in out/
-    npm run build:single   # one file, gokart-bangladesh.html, that opens with a double-click
-    npm test               # races, rooms and bad connections, without graphics
+Nothing to install and no account. You need a computer with a keyboard or a gamepad; there are no touch controls for phones yet.
 
-Needs Node.js 20 or newer.
+![Go-karts racing down the track between yellow and black tyre walls](docs/race.jpg)
 
-## Put it online
+## What you get
+
+- **A real track.** The circuit follows the shape of GoKart Courtside in Dhaka, with its tyre walls, bridge and banners.
+- **Three laps, six karts.** Alone, you start last and fight your way to the front.
+- **Three levels.** Each one is faster and has tougher hurdles.
+- **Racing with friends.** One of you gets a short code, and the others join with it from anywhere.
+- **Your best laps.** The game remembers your fastest lap on each level.
+
+## How to play
+
+1. Open [the game](https://gokart-bangladesh-online.vercel.app/).
+2. Pick a level and a kart.
+3. Press **Start race** and wait for the green lights.
+
+| | Keyboard | Gamepad |
+|---|---|---|
+| Accelerate | `W` or `↑` | Right trigger or A |
+| Brake and reverse | `S` or `↓` | Left trigger or B |
+| Steer | `A` `D` or `←` `→` | Left stick or d-pad |
+| Drift | `Space` | Right bumper or X |
+| Change camera | `C` | Y |
+| Back to the track | `R` | Back / View |
+| Pause | `Esc` or `P` | Start / Menu |
+
+### Levels
+
+| Level | Top speed | What is in your way |
+|---|---|---|
+| **Easy** | 60 km/h | A few cones. The kart helps you steer, and crashes cost little. |
+| **Medium** | 85 km/h | Tyre stacks, speed bumps and oil. Crashes hurt. |
+| **Fast** | 110 km/h | Moving barriers, concrete blocks, rough ground and more oil. No steering help. |
+
+![A concrete barrier narrows the track on the Fast level](docs/hurdles.jpg)
+
+**Tips:** brake before the corner, not in it. Stay off the sand, because it slows you down. If the game is not smooth, choose a lower setting under **Graphics** in the menu.
+
+## Race with friends
+
+1. Press **Race with friends**, type your name and press **Get a code**.
+2. Send your friends the code, or press **Copy link** to send a link with the code already in it.
+3. When everyone is in the list, choose a level and press **Start race**.
+
+| The room | The race |
+|---|---|
+| ![A room with its code and two players](docs/room.jpg) | ![Two friends on the track, with a name above the other kart](docs/friends.jpg) |
+
+- **Keep your tab open if you made the room.** It runs in your browser and closes when you leave.
+- Computer drivers can take the free karts.
+- If a friend loses their connection, they have a minute to come back. A computer driver takes over meanwhile.
+- Some networks, mostly mobile data and strict office ones, block direct connections between players. The game tells you when that happens. Let someone else make the room, or try another connection.
+
+## Run it on your own PC
+
+You only need this to change the game or to keep your own copy. To play, use the link above.
+
+1. Install [Node.js](https://nodejs.org) (the LTS version, 22.12 or newer).
+2. Download the game: press the green **Code** button on this page, then **Download ZIP**, and unzip it. With Git, use:
+
+   ```bash
+   git clone https://github.com/ahp-011/gokart-bangladesh-online.git
+   ```
+
+3. Open a terminal in the game's folder and run:
+
+   ```bash
+   npm install
+   ```
+
+   ```bash
+   npm run dev
+   ```
+
+4. Open <http://localhost:3000> in your browser.
+
+Racing with friends works from your own copy too, but send them the code, not the link: a `localhost` link only opens on your PC.
+
+**One file, no terminal:** `npm run build:single` packs the whole game into `gokart-bangladesh.html`, which opens with a double-click. You still need internet to race with friends.
+
+## For developers
+
+Built with [Next.js](https://nextjs.org), [React Three Fiber](https://r3f.docs.pmnd.rs), [Three.js](https://threejs.org) and TypeScript.
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Runs the game on your PC and reloads it when you change the code. |
+| `npm run build` | Builds the whole game as a static site in `out/`. |
+| `npm run build:single` | Packs the game into one file. |
+| `npm test` | Tests races, rooms and bad connections, without graphics. |
+
+### Put your own copy online
 
 **Vercel:** import the repository and press Deploy; it needs no settings. Every push to `main` then updates the site.
 
@@ -27,15 +112,15 @@ Settings, all optional, are read when the game is built:
 | `NEXT_PUBLIC_MATCHMAKER` | Your own [PeerServer](https://github.com/peers/peerjs-server) instead of the free public one, such as `https://peers.example.com/`. |
 | `NEXT_PUBLIC_GAME_SERVER` | Runs rooms on a server instead of in a player's browser: `wss://your-server/friends`. See below. |
 
-**Without a relay, some pairs of players cannot connect,** mostly on mobile data and strict office networks. The game tells them so.
+Without a relay, some pairs of players cannot connect.
 
-### Rooms on a server
+#### Rooms on a server
 
 `npm run build:server` makes `online/`, a Node.js program that serves the game and runs the rooms; `npm run start:server`
 runs it. Every player who can open the page can then race, and a room outlives whoever made it. It needs a host that keeps
 a program running and allows WebSockets. `render.yaml` holds the settings for Render.
 
-## Where things are
+### Where things are
 
 | Folder | What it holds |
 |---|---|
@@ -53,7 +138,7 @@ track, enlarged by `SCALE`.
 The brand is in `src/game/brand.ts` (wordmark and colours), `src/app/globals.css` (screens),
 `src/sim/liveries.ts` (karts and drivers) and `src/game/scenery.ts` (venue, signs and murals).
 
-## How racing with friends works
+### How racing with friends works
 
 Whoever gets the code becomes the host: the room runs in their browser (`src/net/host.ts`), so it closes when they leave.
 A free public service, [PeerJS](https://peerjs.com), introduces friends' browsers to the host's by the code. After that they
@@ -66,12 +151,10 @@ over a few frames. A player whose connection drops has a minute to get back in, 
 
 ## Credits
 
-Sky, asphalt, soil and grass: [Poly Haven](https://polyhaven.com) (CC0). The track and
-fence follow [OpenStreetMap](https://www.openstreetmap.org/copyright) data, © OpenStreetMap contributors (ODbL);
-keep the credit on the menu when you publish the game. Trees grown with
-[ez-tree](https://github.com/dgreenheck/ez-tree) (MIT). Fonts: Barlow (OFL). The kart, driver, circuit,
-buildings and sounds are generated in code. 
+- **Track shape:** [OpenStreetMap](https://www.openstreetmap.org/copyright) data, © OpenStreetMap contributors (ODbL). Keep this credit on the menu if you publish your own copy.
+- **Sky, asphalt, soil and grass:** [Poly Haven](https://polyhaven.com) (CC0).
+- **Trees:** grown with [ez-tree](https://github.com/dgreenheck/ez-tree) (MIT).
+- **Font:** Barlow (OFL).
+- **Kart, driver, circuit, buildings and sounds:** made in code for this game.
 
-The GoKart name and wordmark belong to GoKart Bangladesh. The wordmark was traced from the profile picture
-of their Facebook page, and the venue was modelled by eye from published photos. Get the company's
-agreement before you publish the game.
+The GoKart name and logo belong to GoKart Bangladesh. Ask them before you use either in your own project.
