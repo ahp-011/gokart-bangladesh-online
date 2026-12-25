@@ -86,7 +86,7 @@ export function Menu({ game }: { game: Game }) {
       </div>
       <Controls />
       <Settings />
-      <p className="credit">Made by Aman Hasan</p>
+      <p className="credit">Made by <a href="https://www.linkedin.com/in/ahp01productdesigner/" target="_blank" rel="noopener">Aman Hasan</a></p>
     </div>
   );
 }
