@@ -151,7 +151,7 @@ over a few frames. A player whose connection drops has a minute to get back in, 
 
 ## Credits
 
-- **Track shape:** [OpenStreetMap](https://www.openstreetmap.org/copyright) data, © OpenStreetMap contributors (ODbL). The game shows this under Credits on the menu. Keep it there if you publish your own copy.
+- **Track shape:** [OpenStreetMap](https://www.openstreetmap.org/copyright) data, © OpenStreetMap contributors (ODbL). The licence requires this credit, so keep it if you publish your own copy.
 - **Sky, asphalt, soil and grass:** [Poly Haven](https://polyhaven.com) (CC0).
 - **Trees:** grown with [ez-tree](https://github.com/dgreenheck/ez-tree) (MIT).
 - **Font:** Barlow (OFL).

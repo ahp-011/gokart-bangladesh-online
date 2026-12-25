@@ -27,11 +27,7 @@ button:disabled { opacity: .45; cursor: default; pointer-events: none; }
 .panel > * { flex-shrink: 0; }
 .menu { position: absolute; inset: 0 auto 0 0; width: min(440px, 100%); }
 .menu > .settings { margin-top: auto; }
-.credit { font-size: 14px; line-height: 1.4; }
-.credit > span { float: left; font-weight: 600; }
-.credit details { text-align: right; }
-.credit summary { width: fit-content; margin-left: auto; cursor: pointer; list-style: none; text-decoration: underline; }
-.credit summary::-webkit-details-marker { display: none; }
+.credit { font-size: 14px; font-weight: 600; line-height: 1.4; }
 .credit a { color: inherit; }
 .lead { font-size: 17px; }
 legend { font: 600 18px/1 var(--head); padding: 0 0 8px; }
