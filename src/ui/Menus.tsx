@@ -86,7 +86,11 @@ export function Menu({ game }: { game: Game }) {
       </div>
       <Controls />
       <Settings />
-      <p className="credit">Track shape: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a></p>
+      <div className="credit">
+        <span>Made by Aman Hasan</span>
+        {/* The licence of the track data requires this credit somewhere in the game. */}
+        <details><summary>Credits</summary>Track shape: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a></details>
+      </div>
     </div>
   );
 }

@@ -151,10 +151,12 @@ over a few frames. A player whose connection drops has a minute to get back in, 
 
 ## Credits
 
-- **Track shape:** [OpenStreetMap](https://www.openstreetmap.org/copyright) data, © OpenStreetMap contributors (ODbL). Keep this credit on the menu if you publish your own copy.
+- **Track shape:** [OpenStreetMap](https://www.openstreetmap.org/copyright) data, © OpenStreetMap contributors (ODbL). The game shows this under Credits on the menu. Keep it there if you publish your own copy.
 - **Sky, asphalt, soil and grass:** [Poly Haven](https://polyhaven.com) (CC0).
 - **Trees:** grown with [ez-tree](https://github.com/dgreenheck/ez-tree) (MIT).
 - **Font:** Barlow (OFL).
 - **Kart, driver, circuit, buildings and sounds:** made in code for this game.
+
+Made by [Aman Hasan](https://github.com/ahp-011).
 
 The GoKart name and logo belong to GoKart Bangladesh. Ask them before you use either in your own project.
