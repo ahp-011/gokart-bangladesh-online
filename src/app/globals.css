@@ -53,10 +53,10 @@ legend { font: 600 18px/1 var(--head); padding: 0 0 8px; }
 .keys { display: grid; gap: 3px; font-size: 15px; }
 .keys div { display: flex; justify-content: space-between; border-bottom: 1px solid var(--line); padding-bottom: 3px; }
 .keys dt { font-weight: 600; }
-.settings { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.settings { display: grid; gap: 14px; }
 .settings label { display: grid; gap: 4px; font: 600 17px/1 var(--head); }
 .settings select { height: 40px; font: 400 16px Barlow, sans-serif; background: #fff; border: 1.5px solid var(--ink); border-radius: 4px; padding: 0 8px; }
-.settings input { height: 40px; accent-color: var(--ink); width: 100%; margin: 0; }
+.settings input { height: 24px; accent-color: var(--ink); width: 100%; margin: 0; }
 
 .liveries .gone { opacity: .28; }
 .go { display: grid; gap: 8px; }
@@ -141,5 +141,7 @@ tr.me td { background: var(--ink); color: var(--yellow); font-weight: 600; }
   .call .count { font-size: 110px; }
 }
 @media (max-width: 560px) { .tower li:not(.me), .times div:not(.now) { display: none; } .panel { padding: 22px 18px; } h2 { font-size: 40px; } }
-@media (max-height: 800px) { .panel { gap: 11px; padding-block: 16px; } .logo { width: 72%; } .hurdles { min-height: 0; } .levels label { padding-block: 7px; } button.primary { min-height: 52px; } .go { grid-template-columns: 1.1fr 1fr; } .go button { padding-inline: 8px; } .keys { gap: 1px; font-size: 14px; } h2 { font-size: 40px; } }
+@media (max-height: 970px) { .panel { gap: 11px; padding-block: 20px; } }
+@media (max-height: 900px) { .panel { gap: 11px; padding-block: 16px; } .logo { width: 72%; } .hurdles { min-height: 0; } .levels label { padding-block: 7px; } button.primary { min-height: 52px; } .go { grid-template-columns: 1.1fr 1fr; } .go button { padding-inline: 8px; } .keys { gap: 1px; font-size: 14px; } h2 { font-size: 40px; } }
+@media (max-height: 780px) { .panel { gap: 8px; padding-block: 12px; } .logo { width: 60%; } .keys div { padding-bottom: 1px; } .settings { gap: 8px; } .settings select { height: 34px; } .liveries label { width: 38px; height: 38px; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
