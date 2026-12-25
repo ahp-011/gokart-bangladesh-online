@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import './shaders';
 import { Client } from '@/net/client';
 import type { Grid } from '@/net/protocol';
 import { Sync } from '@/net/sync';

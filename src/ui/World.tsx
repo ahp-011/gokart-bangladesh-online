@@ -1,11 +1,12 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Bloom, EffectComposer, N8AO, SMAA, ToneMapping, Vignette } from '@react-three/postprocessing';
 import { ToneMappingMode } from 'postprocessing';
 import { loadAssets } from '@/game/assets';
 import { Game } from '@/game/game';
+import { guard } from '@/game/guard';
 import { get, set, useGame } from '@/game/store';
 
 const DPR = { high: 1.75, medium: 1.2, low: 0.9 };
@@ -47,10 +48,14 @@ function Runner({ onReady }: { onReady: (g: Game) => void }) {
     else set({ ready: true });
   });
 
+  const clean = useMemo(guard, []);
+  useEffect(() => () => clean.dispose(), [clean]);
+
   // The composer stays on at every setting, because switching it off would make the browser rebuild every shader.
   return (
     <EffectComposer multisampling={0} enableNormalPass={false}>
       {quality === 'high' ? <N8AO aoRadius={1.1} distanceFalloff={0.8} intensity={2.2} halfRes quality="medium" /> : <></>}
+      <primitive object={clean} />
       {quality !== 'low' ? <Bloom intensity={0.35} luminanceThreshold={1.4} luminanceSmoothing={0.3} mipmapBlur /> : <></>}
       <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
       <Vignette offset={0.32} darkness={0.42} />
