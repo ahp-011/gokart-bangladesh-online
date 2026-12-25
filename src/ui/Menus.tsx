@@ -5,6 +5,7 @@ import { clock, set, useGame, type Quality } from '@/game/store';
 import { LEVELS, LEVEL_IDS, type LevelId } from '@/sim/levels';
 import { LIVERIES } from '@/sim/liveries';
 import { MODELS } from '@/sim/models';
+import { LAPS } from '@/sim/race';
 import { Logo } from './Logo';
 
 const HURDLES = {
@@ -36,7 +37,8 @@ export function Settings() {
 
 const Controls = () => <dl className="keys">{KEYS.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>;
 
-export function Levels({ value, pick }: { value: LevelId; pick: (id: LevelId) => void }) {
+interface LevelsProps { value: LevelId; pick: (id: LevelId) => void; laps: number; pickLaps: (n: number) => void }
+export function Levels({ value, pick, laps, pickLaps }: LevelsProps) {
   const best = useGame((s) => s.best);
   return (
     <>
@@ -45,12 +47,20 @@ export function Levels({ value, pick }: { value: LevelId; pick: (id: LevelId) =>
         {LEVEL_IDS.map((id) => (
           <label key={id} className={id === value ? 'on' : ''}>
             <input type="radio" name="level" value={id} checked={id === value} onChange={() => pick(id)} />
-            <b>{LEVELS[id].name}</b><span>{Math.round(LEVELS[id].topSpeed * 3.6)} km/h</span>
-            <small>{best[id] ? `Best lap ${clock(best[id].lap)}` : 'No lap set yet'}</small>
+            <b>{LEVELS[id].name}</b><span>{Math.round(LEVELS[id].topSpeed * 3.6)} km/h</span><span>{laps} laps</span>
+            {best[id] && <small>Best lap {clock(best[id].lap)}</small>}
           </label>
         ))}
       </fieldset>
       <p className="hurdles">{HURDLES[value]}</p>
+      <fieldset className="laps">
+        <legend>Laps</legend>
+        {LAPS.map((n) => (
+          <label key={n} className={n === laps ? 'on' : ''}>
+            <input type="radio" name="laps" value={n} checked={n === laps} onChange={() => pickLaps(n)} />{n} laps
+          </label>
+        ))}
+      </fieldset>
     </>
   );
 }
@@ -83,13 +93,13 @@ export function Karts({ value, pick, model, pickModel, taken = [] }: KartsProps)
 }
 
 export function Menu({ game }: { game: Game }) {
-  const level = useGame((s) => s.level), livery = useGame((s) => s.livery), model = useGame((s) => s.model);
+  const level = useGame((s) => s.level), laps = useGame((s) => s.laps), livery = useGame((s) => s.livery), model = useGame((s) => s.model);
   return (
     <div className="menu panel">
       <Logo />
-      <p className="lead intro">Race the Courtside track in Dhaka: three laps, six karts, and you start last.</p>
+      <p className="lead intro">Race six karts around Dhaka’s Courtside track.</p>
 
-      <Levels value={level} pick={(id) => { set({ level: id }); game.preview(); }} />
+      <Levels value={level} pick={(id) => { set({ level: id }); game.preview(); }} laps={laps} pickLaps={(n) => set({ laps: n })} />
       <Karts value={livery} pick={(i) => { set({ livery: i }); game.preview(); }} model={model} pickModel={(i) => { set({ model: i }); game.preview(); }} />
       <div className="go">
         <button className="primary" onClick={() => game.start()}>Start race</button>
@@ -137,7 +147,7 @@ export function Results({ game }: { game: Game }) {
   const place = results.findIndex((r) => r.id === game.me) + 1, first = results[0]?.time ?? 0;
   return (
     <Dialog title={PLACES[place]} className="results">
-      {(record.lap || record.race) && <p className="record">{record.lap && record.race ? 'New best lap and best race' : record.lap ? 'New best lap' : 'New best race'} on {game.race.level.name}</p>}
+      {(record.lap || record.race) && <p className="record">{record.lap && record.race ? `New best lap and best ${game.race.laps}-lap race` : record.lap ? 'New best lap' : `New best ${game.race.laps}-lap race`} on {game.race.level.name}</p>}
       <table>
         <thead><tr><th>Pos</th><th>Driver</th><th>Time</th><th>Best lap</th></tr></thead>
         <tbody>
@@ -155,7 +165,7 @@ export function Results({ game }: { game: Game }) {
       {!online ? (
         <>
           <button className="primary" onClick={() => game.start()}>Race again</button>
-          <div className="row"><button onClick={() => game.menu()}>Change level or kart</button></div>
+          <div className="row"><button onClick={() => game.menu()}>Change level, laps or kart</button></div>
         </>
       ) : (
         <>

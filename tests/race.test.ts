@@ -4,7 +4,7 @@ import { Driver } from '../src/sim/driver';
 import type { KartInput } from '../src/sim/kart';
 import { LEVEL_IDS, LEVELS } from '../src/sim/levels';
 import { OBSTACLES, blockedSpan } from '../src/sim/obstacles';
-import { LAPS, Race, STEP } from '../src/sim/race';
+import { LAPS, Race, STEP, cleanLaps } from '../src/sim/race';
 import { HALF_WIDTH, TRACK, WALL, at, gap, project } from '../src/sim/track';
 
 const run = (race: Race, seconds: number, each?: () => void) => {
@@ -54,7 +54,7 @@ describe.each(LEVEL_IDS)('%s', (id) => {
     });
     for (const t of race.timing) {
       expect(t.finish).not.toBeNull();
-      expect(t.laps).toHaveLength(LAPS);
+      expect(t.laps).toHaveLength(race.laps);
       expect(t.laps.reduce((a, b) => a + b, 0)).toBeCloseTo(t.finish!, 5);
     }
     expect(slow).toBeLessThan(12);
@@ -99,6 +99,15 @@ describe('keyboard', () => {
 });
 
 describe('rules', () => {
+  it('ends after three laps or six, as chosen', () => {
+    expect(new Race('easy').laps).toBe(3);
+    const race = new Race('fast', [], { laps: 6 });
+    const three: number[] = [];
+    run(race, 480, () => { if (!three.length && race.timing[0].laps.length === 3) three.push(race.timing[0].lap, race.timing[0].finish ?? -1); });
+    expect(three).toEqual([4, -1]);
+    for (const t of race.timing) { expect(t.laps).toHaveLength(6); expect(t.lap).toBe(6); expect(t.finish).not.toBeNull(); }
+    expect([3, 6, 0, 4, 99, '6', undefined].map(cleanLaps)).toEqual([3, 6, 3, 3, 3, 3, 3]);
+  }, 60000);
   it('holds the grid until the countdown ends', () => {
     const race = new Race('easy');
     race.inputs.set(0, { steer: 0, throttle: 1, brake: 0, drift: false });

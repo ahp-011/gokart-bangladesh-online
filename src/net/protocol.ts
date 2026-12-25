@@ -27,6 +27,7 @@ export interface Player {
 export interface RoomInfo {
   code: string; you: number; host: number;
   level: LevelId;
+  laps: number;
   /** Computer drivers take the free karts. */
   fill: boolean;
   players: Player[];
@@ -36,12 +37,13 @@ export interface RoomInfo {
 
 export interface Grid {
   level: LevelId;
+  /** Missing from a host with an older copy of the game, like `models`. */
+  laps?: number;
   /** Your kart in this race, or -1 if you joined after the start. */
   me: number;
   /** How many karts, counted from the first, are driven by people. */
   humans: number;
   names: string[]; karts: number[];
-  /** Missing from a host with an older copy of the game. */
   models?: number[];
 }
 
@@ -52,7 +54,7 @@ export type ToServer =
   | { t: 'back'; code: string; key: string; name: string; kart: number; model?: number }
   /** Still here. */
   | { t: 'hi' }
-  | { t: 'set'; kart?: number; model?: number; level?: LevelId; fill?: boolean }
+  | { t: 'set'; kart?: number; model?: number; level?: LevelId; laps?: number; fill?: boolean }
   | { t: 'start' } | { t: 'lobby' } | { t: 'leave' }
   /** Controls held from step `n` on. `r` puts the kart back on the track. */
   | { t: 'in'; n: number; i: [number, number, number, number]; r?: 1 };

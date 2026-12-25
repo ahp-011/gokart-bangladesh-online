@@ -67,7 +67,7 @@ function Lobby({ game, room }: { game: Game; room: RoomInfo }) {
           <li key={p.id}><i style={{ background: LIVERIES[p.kart].body }} /><b>{p.name}{p.id === room.you && ' (you)'}</b><span>{!p.here ? 'Reconnecting' : p.id === room.host ? 'Host' : ''}</span></li>
         ))}
       </ul>
-      {host ? <Levels value={room.level} pick={(level) => send({ t: 'set', level })} /> : <p className="lead">Level: <b>{LEVELS[room.level].name}</b>, up to {Math.round(LEVELS[room.level].topSpeed * 3.6)} km/h</p>}
+      {host ? <Levels value={room.level} pick={(level) => send({ t: 'set', level })} laps={room.laps} pickLaps={(laps) => send({ t: 'set', laps })} /> : <p className="lead">Level: <b>{LEVELS[room.level].name}</b>, <b>{room.laps} laps</b>, up to {Math.round(LEVELS[room.level].topSpeed * 3.6)} km/h</p>}
       <Karts value={kart} taken={room.players.filter((p) => p !== me).map((p) => p.kart)} pick={(i) => { set({ livery: i }); send({ t: 'set', kart: i }); game.preview(); }}
         model={model} pickModel={(i) => { set({ model: i }); send({ t: 'set', model: i }); game.preview(); }} />
       {host && <label className="tick"><input type="checkbox" checked={room.fill} onChange={(e) => send({ t: 'set', fill: e.target.checked })} />Computer drivers take the free karts</label>}

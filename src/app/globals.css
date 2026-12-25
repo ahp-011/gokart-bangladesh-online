@@ -37,20 +37,22 @@ legend { font: 600 18px/1 var(--head); padding: 0 0 8px; }
 
 .levels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .levels legend { grid-column: 1 / -1; }
-.levels label { position: relative; display: grid; gap: 1px; padding: 11px 12px 10px; border: 2px solid var(--ink); border-radius: 4px; cursor: pointer; }
+.levels label { position: relative; display: grid; align-content: start; gap: 1px; padding: 11px 12px 10px; border: 2px solid var(--ink); border-radius: 4px; cursor: pointer; }
 .levels label:hover { background: #ffdb5c; }
 .levels label.on { background: var(--ink); color: var(--yellow); }
-.levels input, .models input, .liveries input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
-.levels label:has(:focus-visible), .models label:has(:focus-visible), .liveries label:has(:focus-visible) i { outline: 3px solid #1450b4; outline-offset: 2px; }
+.levels input, .models input, .laps input, .liveries input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.levels label:has(:focus-visible), .models label:has(:focus-visible), .laps label:has(:focus-visible), .liveries label:has(:focus-visible) i { outline: 3px solid #1450b4; outline-offset: 2px; }
 .levels b { font: italic 800 28px/1 var(--head); }
 .levels span { font: 600 18px/1.2 var(--head); }
 .levels small { font-size: 13px; line-height: 1.3; margin-top: 4px; }
 .hurdles { min-height: 47px; margin-top: -6px; }
 
-.models { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-.models label { position: relative; padding: 9px 4px; border: 2px solid var(--ink); border-radius: 4px; font: 600 18px/1 var(--head); text-align: center; cursor: pointer; }
-.models label:hover { background: #ffdb5c; }
-.models label.on { background: var(--ink); color: var(--yellow); }
+.models, .laps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.laps { grid-template-columns: 1fr 1fr; }
+.laps legend { float: left; grid-column: 1 / -1; padding-bottom: 2px; }
+.models label, .laps label { position: relative; padding: 9px 4px; border: 2px solid var(--ink); border-radius: 4px; font: 600 18px/1 var(--head); text-align: center; cursor: pointer; }
+.models label:hover, .laps label:hover { background: #ffdb5c; }
+.models label.on, .laps label.on { background: var(--ink); color: var(--yellow); }
 
 .liveries { display: flex; gap: 8px; flex-wrap: wrap; }
 .liveries label { position: relative; width: 44px; height: 44px; }
@@ -148,8 +150,9 @@ tr.me td { background: var(--ink); color: var(--yellow); font-weight: 600; }
   .call .count { font-size: 110px; }
 }
 @media (max-width: 560px) { .tower li:not(.me), .times div:not(.now) { display: none; } .panel { padding: 22px 18px; } h2 { font-size: 40px; } }
-@media (max-height: 1020px) { .panel { gap: 11px; padding-block: 20px; } }
-@media (max-height: 935px) { .panel { gap: 11px; padding-block: 16px; } .logo { width: 72%; } .hurdles { min-height: 0; } .levels label { padding-block: 7px; } button.primary { min-height: 52px; } .go { grid-template-columns: 1.1fr 1fr; } .go button { padding-inline: 8px; } .keys { gap: 1px; font-size: 14px; } h2 { font-size: 40px; } }
-@media (max-height: 830px) { .panel { gap: 8px; padding-block: 12px; } .logo { width: 60%; } .keys div { padding-bottom: 1px; } .settings { gap: 8px; } .settings select { height: 34px; } .liveries label { width: 38px; height: 38px; } }
-@media (max-height: 755px) { .intro { display: none; } }
+@media (max-height: 1120px) { .panel { gap: 11px; padding-block: 20px; } }
+@media (max-height: 1035px) { .panel { gap: 11px; padding-block: 16px; } .logo { width: 72%; } .hurdles { min-height: 0; } .levels label { padding-block: 7px; } .laps { grid-template-columns: auto 1fr 1fr; align-items: center; } .laps legend { grid-column: auto; padding: 0 14px 0 0; } button.primary { min-height: 52px; } .go { grid-template-columns: 1.1fr 1fr; } .go button { padding-inline: 8px; } .keys { gap: 1px; font-size: 14px; } h2 { font-size: 40px; } }
+@media (max-height: 895px) { .panel { gap: 8px; padding-block: 12px; } .logo { width: 60%; } .keys div { padding-bottom: 1px; } .settings { gap: 8px; } .settings select { height: 34px; } .liveries label { width: 38px; height: 38px; } }
+@media (max-height: 820px) { .intro { display: none; } }
+@media (max-height: 785px) { .levels label { padding-block: 5px; } .levels b { font-size: 24px; } .levels span { font-size: 16px; } .models label, .laps label { padding-block: 7px; } button.primary { min-height: 46px; } .keys { grid-template-columns: 1fr 1fr; column-gap: 18px; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

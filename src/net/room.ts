@@ -2,7 +2,7 @@ import { NO_INPUT, type KartInput } from '../sim/kart';
 import { LEVEL_IDS, type LevelId } from '../sim/levels';
 import { LIVERIES } from '../sim/liveries';
 import { cleanModel } from '../sim/models';
-import { Race, STEP } from '../sim/race';
+import { LAPS, Race, STEP, cleanLaps } from '../sim/race';
 import { SEATS, SNAP_EVERY, cleanName, unpackInput, type Grid, type Player, type RoomInfo, type ToPlayer, type ToServer } from './protocol';
 
 interface Member extends Player {
@@ -27,6 +27,7 @@ export class Room {
   private members: Member[] = [];
   private host = -1;
   private level: LevelId = 'easy';
+  private laps = LAPS[0];
   private fill = true;
   private state: RoomInfo['state'] = 'lobby';
   private race: Race | null = null;
@@ -97,6 +98,7 @@ export class Room {
       if (m.kart !== undefined) who.kart = this.free(m.kart, who);
       if (m.model !== undefined) who.model = cleanModel(m.model);
       if (host && m.level && LEVEL_IDS.includes(m.level)) this.level = m.level;
+      if (host && m.laps !== undefined) this.laps = cleanLaps(m.laps);
       if (host && typeof m.fill === 'boolean') this.fill = m.fill;
       this.tell();
     } else if (m.t === 'start' && host && this.state !== 'racing') this.start(now);
@@ -137,8 +139,8 @@ export class Room {
     const mine = people.map((m) => m.kart);
     const rest = this.fill ? LIVERIES.map((_, i) => i).filter((i) => !mine.includes(i)) : [];
     const karts = [...mine, ...rest];
-    this.grid = { level: this.level, humans: people.length, karts, models: karts.map((_, i) => people[i]?.model ?? 0), names: karts.map((k, i) => people[i]?.name ?? LIVERIES[k].driver) };
-    this.race = new Race(this.level, people.map((_, i) => i), { count: karts.length });
+    this.grid = { level: this.level, laps: this.laps, humans: people.length, karts, models: karts.map((_, i) => people[i]?.model ?? 0), names: karts.map((k, i) => people[i]?.name ?? LIVERIES[k].driver) };
+    this.race = new Race(this.level, people.map((_, i) => i), { count: karts.length, laps: this.laps });
     this.startsAt = now + SETTLE;
     this.state = 'racing';
     this.members.forEach((m) => this.to(m.id, { t: 'go', grid: { ...this.grid!, me: m.seat } }));
@@ -184,7 +186,7 @@ export class Room {
   /** Tells everyone who is here and what is chosen. */
   tell() {
     const players = this.members.map(({ id, name, kart, model, here }) => ({ id, name, kart, model, here }));
-    for (const m of this.members) this.to(m.id, { t: 'room', room: { code: this.code, you: m.id, host: this.host, level: this.level, fill: this.fill, players, state: this.state } });
+    for (const m of this.members) this.to(m.id, { t: 'room', room: { code: this.code, you: m.id, host: this.host, level: this.level, laps: this.laps, fill: this.fill, players, state: this.state } });
   }
 
   private all(m: ToPlayer) { this.members.forEach((x) => this.to(x.id, m)); }

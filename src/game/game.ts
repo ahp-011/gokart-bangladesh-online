@@ -5,7 +5,7 @@ import { Sync } from '@/net/sync';
 import { NO_INPUT } from '@/sim/kart';
 import { LIVERIES } from '@/sim/liveries';
 import { cleanModel } from '@/sim/models';
-import { COUNTDOWN, LAPS, Race, STEP, type Snap } from '@/sim/race';
+import { COUNTDOWN, Race, STEP, cleanLaps, type Snap } from '@/sim/race';
 import { TRACK, at } from '@/sim/track';
 import type { LevelId } from '@/sim/levels';
 import type { Assets } from './assets';
@@ -94,7 +94,7 @@ export class Game {
   private newRace(level: LevelId, demo: boolean) {
     const mine = get().livery, karts = [mine, ...LIVERIES.map((_, i) => i).filter((i) => i !== mine)];
     this.net = null;
-    this.setOut(new Race(level, demo ? [] : [0]), karts, karts.map((l) => LIVERIES[l].driver), 0, 0, karts.map((_, i) => (i ? 0 : get().model)));
+    this.setOut(new Race(level, demo ? [] : [0], { laps: cleanLaps(get().laps) }), karts, karts.map((l) => LIVERIES[l].driver), 0, 0, karts.map((_, i) => (i ? 0 : get().model)));
     if (demo) for (let i = 0; i < 9 / STEP; i++) this.race.step();
     return this.race;
   }
@@ -363,10 +363,10 @@ export class Game {
     const bestLap = Math.min(...t.laps);
     if (!this.saved) {
       this.saved = true; this.finishedAt = this.time;
-      const id = r.level.id, old = get().best[id];
+      const id = r.level.id, old = get().best[id], kind = r.laps === 6 ? 'race6' : 'race', time = old?.[kind] ?? Infinity;
       set({
-        record: { lap: !old || bestLap < old.lap, race: !old || t.finish < old.race },
-        best: { ...get().best, [id]: { lap: Math.min(bestLap, old?.lap ?? Infinity), race: Math.min(t.finish, old?.race ?? Infinity) } },
+        record: { lap: !old || bestLap < old.lap, race: t.finish < time },
+        best: { ...get().best, [id]: { ...old, lap: Math.min(bestLap, old?.lap ?? Infinity), [kind]: Math.min(t.finish, time) } },
         screen: 'results',
       });
     }
@@ -381,7 +381,6 @@ export class Game {
   }
 }
 
-export const LAP_COUNT = LAPS;
 export const mapPath = `M${TRACK.points.filter((_, i) => i % 6 === 0).map((p) => `${p.x.toFixed(1)} ${p.z.toFixed(1)}`).join('L')}Z`;
 export const mapBox = (() => {
   const xs = TRACK.points.map((p) => p.x), zs = TRACK.points.map((p) => p.z), x = Math.min(...xs) - 14, z = Math.min(...zs) - 14;

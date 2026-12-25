@@ -12,18 +12,19 @@ Nothing to install and no account. You need a computer with a keyboard or a game
 ## What you get
 
 - **A real track.** The circuit follows the shape of GoKart Courtside in Dhaka, with its tyre walls, bridge and banners.
-- **Three laps, six karts.** Alone, you start last and fight your way to the front.
+- **Three laps or six.** Visitors to the real track report the same two rides. Pick either on any level.
+- **Six karts.** Alone, you start last and fight your way to the front.
 - **Three kinds of kart.** Drive the race kart, a buggy with a roll cage or a dirt kart with knobbly tyres, each in six colours. They all drive the same, so every race is fair.
 - **Three levels.** Each one is faster and has tougher hurdles.
 - **Racing with friends.** One of you gets a short code, and the others join with it from anywhere.
-- **Your best laps.** The game remembers your fastest lap on each level.
+- **Your best laps.** The game remembers your fastest lap and your best race on each level.
 
 ![The race kart, the buggy and the dirt kart side by side on the track](docs/karts.jpg)
 
 ## How to play
 
 1. Open [the game](https://gokart-bangladesh-online.vercel.app/).
-2. Pick a level, a kart and its colour.
+2. Pick a level, three or six laps, a kart and its colour.
 3. Press **Start race** and wait for the green lights.
 
 | | Keyboard | Gamepad |
@@ -52,7 +53,7 @@ Nothing to install and no account. You need a computer with a keyboard or a game
 
 1. Press **Race with friends**, type your name and press **Get a code**.
 2. Send your friends the code, or press **Copy link** to send a link with the code already in it.
-3. When everyone is in the list, choose a level and press **Start race**.
+3. When everyone is in the list, choose a level and the number of laps, and press **Start race**.
 
 | The room | The race |
 |---|---|

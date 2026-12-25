@@ -10,7 +10,7 @@ import { ICON } from './tabIcon';
 
 export const metadata: Metadata = {
   title: 'GoKart Bangladesh',
-  description: 'Race the GoKart Courtside track in Dhaka in your browser: three laps, six karts and three levels of hurdles.',
+  description: 'Race the GoKart Courtside track in Dhaka in your browser: three or six laps, six karts and three levels of hurdles.',
   icons: { icon: ICON },
 };
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#ffc80b' };

@@ -1,5 +1,5 @@
 'use client';
-import { LAP_COUNT, mapBox, mapPath, startLine, type Game } from '@/game/game';
+import { mapBox, mapPath, startLine, type Game } from '@/game/game';
 import { clock, useGame } from '@/game/store';
 import { LIVERIES } from '@/sim/liveries';
 
@@ -12,7 +12,7 @@ export function Hud({ game }: { game: Game }) {
   return (
     <div className="hud">
       <section className="tower" aria-label="Race order">
-        <header><b>Lap {h.lap}<small>/{LAP_COUNT}</small></b><span>{game.race.level.name}</span></header>
+        <header><b>Lap {h.lap}<small>/{game.race.laps}</small></b><span>{game.race.level.name}</span></header>
         <ol>
           {h.order.map(({ id, gap }) => {
             const l = LIVERIES[game.liveries[id]];

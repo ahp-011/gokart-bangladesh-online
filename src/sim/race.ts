@@ -5,13 +5,15 @@ import { OBSTACLES, type Obstacle } from './obstacles';
 import { TRACK, at } from './track';
 
 export const STEP = 1 / 120;
-export const LAPS = 3;
+/** Laps in a race: the two rides that visitors report at the real track. */
+export const LAPS = [3, 6];
+export const cleanLaps = (v: unknown) => (LAPS.includes(v as number) ? (v as number) : LAPS[0]);
 export const COUNTDOWN = 3;
 export const GRID = 6;
 
 /** Lap timing for one kart. */
 export interface Timing {
-  /** 0 before the start line, then 1..LAPS. */
+  /** 0 before the start line, then 1 to the number of laps in the race. */
   lap: number;
   lapStart: number;
   laps: number[];
@@ -34,6 +36,7 @@ export interface RaceOptions {
   count?: number;
   /** Every kart follows `inputs`, for a player's copy of a race that is run elsewhere. */
   puppet?: boolean;
+  laps?: number;
 }
 
 const round = (v: number) => Math.round(v * 1e4) / 1e4;
@@ -44,6 +47,7 @@ const round = (v: number) => Math.round(v * 1e4) / 1e4;
  */
 export class Race {
   readonly level: Level;
+  readonly laps: number;
   readonly obstacles: Obstacle[];
   readonly karts: Kart[];
   readonly timing: Timing[];
@@ -59,7 +63,8 @@ export class Race {
   private drivers: Driver[];
   private wrong: number[];
 
-  constructor(levelId: LevelId, humans: number[] = [0], { count = GRID, puppet = false }: RaceOptions = {}) {
+  constructor(levelId: LevelId, humans: number[] = [0], { count = GRID, puppet = false, laps = LAPS[0] }: RaceOptions = {}) {
+    this.laps = laps;
     this.humans = [...humans];
     this.puppet = puppet;
     this.level = LEVELS[levelId];
@@ -116,7 +121,7 @@ export class Race {
     // The clock for lap 1 runs from the lights, so lap times add up to the race time.
     t.lapStart = t.lap === 0 ? 0 : this.time;
     t.lap = lap;
-    if (lap > LAPS) { t.lap = LAPS; t.finish = this.time; }
+    if (lap > this.laps) { t.lap = this.laps; t.finish = this.time; }
   }
 
   /** Puts a kart back in the middle of the track, stationary and facing the right way. */

@@ -1,5 +1,5 @@
 import { NO_INPUT, type KartInput } from '../sim/kart';
-import { Race, type Snap } from '../sim/race';
+import { Race, cleanLaps, type Snap } from '../sim/race';
 import { packInput, unpackInput, type Grid, type ToServer } from './protocol';
 
 /** Steps by which controls should reach the server early, to absorb an uneven connection. */
@@ -29,7 +29,7 @@ export class Sync {
   private pushed = 0;
 
   constructor(readonly grid: Grid, private send: (m: ToServer) => void) {
-    this.race = new Race(grid.level, Array.from({ length: grid.humans }, (_, i) => i), { count: grid.karts.length, puppet: true });
+    this.race = new Race(grid.level, Array.from({ length: grid.humans }, (_, i) => i), { count: grid.karts.length, puppet: true, laps: cleanLaps(grid.laps) });
   }
 
   /** The controls to use from the next step on. They are rounded as the server will see them. */
