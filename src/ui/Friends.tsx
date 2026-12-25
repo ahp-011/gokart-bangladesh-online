@@ -43,7 +43,7 @@ function Door({ game }: { game: Game }) {
 }
 
 function Lobby({ game, room }: { game: Game; room: RoomInfo }) {
-  const lost = useGame((s) => s.link === 'lost'), livery = useGame((s) => s.livery);
+  const lost = useGame((s) => s.link === 'lost'), livery = useGame((s) => s.livery), model = useGame((s) => s.model);
   const owner = useGame((s) => s.owner);
   const [copied, setCopied] = useState<'' | 'code' | 'link' | 'no'>('');
   const me = room.players.find((p) => p.id === room.you), host = room.host === room.you, { send } = game.client;
@@ -68,7 +68,8 @@ function Lobby({ game, room }: { game: Game; room: RoomInfo }) {
         ))}
       </ul>
       {host ? <Levels value={room.level} pick={(level) => send({ t: 'set', level })} /> : <p className="lead">Level: <b>{LEVELS[room.level].name}</b>, up to {Math.round(LEVELS[room.level].topSpeed * 3.6)} km/h</p>}
-      <Karts value={kart} taken={room.players.filter((p) => p !== me).map((p) => p.kart)} pick={(i) => { set({ livery: i }); send({ t: 'set', kart: i }); game.preview(); }} />
+      <Karts value={kart} taken={room.players.filter((p) => p !== me).map((p) => p.kart)} pick={(i) => { set({ livery: i }); send({ t: 'set', kart: i }); game.preview(); }}
+        model={model} pickModel={(i) => { set({ model: i }); send({ t: 'set', model: i }); game.preview(); }} />
       {host && <label className="tick"><input type="checkbox" checked={room.fill} onChange={(e) => send({ t: 'set', fill: e.target.checked })} />Computer drivers take the free karts</label>}
       {room.state !== 'lobby' ? <p className="wait" role="status">A race is on. You will be in the next one.</p>
         : host ? <button className="primary" disabled={lost} onClick={() => send({ t: 'start' })}>{room.players.length > 1 ? 'Start race' : 'Start alone'}</button>

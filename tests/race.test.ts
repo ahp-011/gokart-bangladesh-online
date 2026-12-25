@@ -43,6 +43,8 @@ describe.each(LEVEL_IDS)('%s', (id) => {
 
   it('every computer driver finishes, inside the barriers and without getting stuck', () => {
     const race = new Race(id, []);
+    // The menu shows this race with the player's kart in front.
+    expect(race.order()[0]).toBe(0);
     let slow = 0;
     run(race, 330, () => {
       for (const k of race.karts) {

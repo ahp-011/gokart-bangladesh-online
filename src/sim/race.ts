@@ -65,8 +65,8 @@ export class Race {
     this.level = LEVELS[levelId];
     this.obstacles = OBSTACLES[levelId];
     const [slow, quick] = this.level.ai;
-    // Humans start at the back; quicker computer drivers start further forward.
-    const people = Math.max(1, humans.length);
+    // Humans start at the back; quicker computer drivers start further forward. With no humans, kart 0 starts in front.
+    const people = humans.length;
     this.karts = Array.from({ length: count }, (_, id) => {
       const slot = id < people ? count - 1 - id : id - people;
       const back = 5 + slot * 4.5;

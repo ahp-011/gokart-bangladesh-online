@@ -52,7 +52,7 @@ export class Host {
       if (!this.reopened || typeof m.key !== 'string' || m.key.length !== 24) return 'gone';
     }
     if (room.full) return 'full';
-    room.join(m.name, m.kart, m.t === 'back' ? m.key : newKey(), sit);
+    room.join(m.name, m.kart, m.t === 'back' ? m.key : newKey(), sit, m.model);
     return null;
   }
 

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { Livery } from '@/sim/liveries';
 import { COAL, YELLOW, wordmark } from './brand';
+import { kit as kitFor } from './offroad';
 import { bar, box, canvasTexture, merge, mirrorZ, ring, skin, tint, tube, wheelLathe, type V3 } from './shapes';
 
 /** Built facing +x, resting on y = 0, in metres. */
@@ -263,14 +264,21 @@ export interface KartModel {
   /** Everything above the wheels: leans and shakes. */
   chassis: THREE.Group;
   driver: THREE.Object3D[];
+  /** Where the driver's eyes are, on the chassis. */
+  eyes: THREE.Vector3;
+  /** How far the body leans in corners, compared with the race kart. */
+  sway: number;
   animate(steer: number, roll: number): void;
 }
 
-/** A `parked` kart has nobody in it. */
-export function buildKart(l: Livery, parked = false): KartModel {
-  const s = (shared ??= buildShared());
+/** A `parked` kart has nobody in it. `model` is an index into MODELS. */
+export function buildKart(l: Livery, parked = false, model = 0): KartModel {
+  const s = (shared ??= buildShared()), kit = model ? kitFor(model) : null;
   const root = new THREE.Group(), chassis = new THREE.Group();
-  root.add(chassis);
+  // The driver and the steering, which sit higher in the off-road karts.
+  const cab = new THREE.Group();
+  cab.position.y = kit?.lift ?? 0;
+  chassis.add(cab); root.add(chassis);
   const paint = new THREE.MeshPhysicalMaterial({ color: l.body, roughness: 0.34, clearcoat: 1, clearcoatRoughness: 0.07 });
   const accent = new THREE.MeshPhysicalMaterial({ color: l.accent, roughness: 0.4, clearcoat: 0.8, clearcoatRoughness: 0.1 });
   const shell = new THREE.MeshPhysicalMaterial({ color: l.helmet, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.06 });
@@ -280,17 +288,21 @@ export function buildKart(l: Livery, parked = false): KartModel {
     parent.add(mesh);
     return mesh;
   };
-  add(s.body, paint); add(s.trim, accent); add(s.plastic, s.mPlastic); add(s.metal, s.mMetal, chassis, false);
-  const driver = parked ? [] : [add(s.suit, s.mCloth), add(s.helmet, shell), add(s.visor, s.mVisor, chassis, false)];
+  const stuff = { paint, metal: s.mMetal, plastic: s.mPlastic };
+  if (kit) for (const [parts, parent] of [[kit.body, chassis], [kit.under, root]] as const) parts.forEach((p) => add(p.shape, stuff[p.stuff], parent, p.shadow));
+  else { add(s.body, paint); add(s.trim, accent); add(s.plastic, s.mPlastic); add(s.metal, s.mMetal, chassis, false); }
+  const driver = parked ? [] : [add(s.suit, s.mCloth, cab), add(s.helmet, shell, cab), add(s.visor, s.mVisor, cab, false)];
 
   const plate = new THREE.MeshStandardMaterial({ map: numberTexture(l.number), roughness: 0.5, transparent: true });
   const quad = new THREE.PlaneGeometry(0.2, 0.2);
   const front = add(quad, plate, chassis, false);
-  front.position.set(0.668, 0.418, 0);
-  front.rotation.set(0, Math.PI / 2, 0); front.rotateX(-0.72);
+  front.position.set(...(kit?.plate.at ?? [0.668, 0.418, 0] as V3));
+  front.rotation.set(0, Math.PI / 2, 0); front.rotateX(kit?.plate.tilt ?? -0.72);
+  front.scale.setScalar(kit?.plate.size ?? 1);
   for (const side of [1, -1]) {
     const q = add(s.pods, s.mPods, chassis, false);
-    q.position.set(0.045, 0.235, side * 0.703);
+    const [px, py, pz] = kit?.sign.at ?? [0.045, 0.235, 0.703];
+    q.position.set(px, py, side * pz); q.scale.setScalar(kit?.sign.scale ?? 1);
     if (side < 0) q.rotation.y = Math.PI;
   }
 
@@ -304,37 +316,38 @@ export function buildKart(l: Livery, parked = false): KartModel {
   const want = new THREE.Vector3(0, 0, -1);
   steering.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(n, Math.atan2(n.dot(x.clone().cross(want)), x.dot(want))));
   const rest = steering.quaternion.clone();
-  chassis.add(steering);
-  add(s.wheel, s.mPlastic, steering, false);
+  cab.add(steering);
+  add(kit?.hoop ?? s.wheel, kit ? stuff[kit.hoopStuff] : s.mPlastic, steering, false);
   const arms = (parked ? [] : [1, -1]).map((side) => {
     const glove = add(s.glove, s.mGlove, steering, false);
     glove.position.set(-side * 0.135, 0.012, 0.006);
-    const fore = add(s.forearm, s.mSleeve);
+    const fore = add(s.forearm, s.mSleeve, cab);
     fore.position.set(ELBOW[0], ELBOW[1], ELBOW[2] * side);
     return { glove, fore };
   });
 
-  const wheel = (tg: THREE.BufferGeometry, rg: THREE.BufferGeometry, px: number, py: number, pz: number) => {
+  const F = kit?.front ?? { ...FRONT, tyre: s.tyreF, rim: s.rimF, rimStuff: 'metal' as const }, R = kit?.rear ?? { ...REAR, tyre: s.tyreR, rim: s.rimR, rimStuff: 'metal' as const };
+  const wheel = ({ x: px, z, r: py, tyre: tg, rim: rg, rimStuff }: typeof F, side: number) => {
+    const pz = z * side;
     const hub = new THREE.Group(), spin = new THREE.Group();
     hub.position.set(px, py, pz);
     if (pz < 0) spin.scale.z = -1;
-    add(tg, s.mTyre, spin); add(rg, s.mMetal, spin, false);
+    add(tg, s.mTyre, spin); add(rg, stuff[rimStuff], spin, false);
     hub.add(spin); root.add(hub);
     return { hub, spin };
   };
-  const fr = [1, -1].map((d) => wheel(s.tyreF, s.rimF, FRONT.x, FRONT.r, d * FRONT.z));
-  const rr = [1, -1].map((d) => wheel(s.tyreR, s.rimR, REAR.x, REAR.r, d * REAR.z));
-  const shaft = add(s.axle, s.mMetal, root, false);
-  shaft.position.set(REAR.x, REAR.r, 0);
+  const fr = [1, -1].map((d) => wheel(F, d)), rr = [1, -1].map((d) => wheel(R, d));
+  const shaft = add(kit?.shaft ?? s.axle, s.mMetal, root, false);
+  shaft.position.set(R.x, R.r, 0);
 
   const hand = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), turn = new THREE.Quaternion();
   return {
-    root, chassis, driver,
+    root, chassis, driver, eyes: new THREE.Vector3(-0.17, 0.86 + cab.position.y, 0), sway: kit?.sway ?? 1,
     animate(steer, roll) {
       steering.quaternion.copy(rest).multiply(turn.setFromAxisAngle(new THREE.Vector3(0, 0, 1), -steer * 0.75));
-      for (const w of fr) { w.hub.rotation.y = -steer * 0.36; w.spin.rotation.z = -roll / FRONT.r; }
-      for (const w of rr) w.spin.rotation.z = -roll / REAR.r;
-      shaft.rotation.z = -roll / REAR.r;
+      for (const w of fr) { w.hub.rotation.y = -steer * 0.36; w.spin.rotation.z = -roll / F.r; }
+      for (const w of rr) w.spin.rotation.z = -roll / R.r;
+      shaft.rotation.z = -roll / R.r;
       for (const a of arms) {
         hand.copy(a.glove.position).applyQuaternion(steering.quaternion).add(steering.position).sub(a.fore.position);
         const len = hand.length();

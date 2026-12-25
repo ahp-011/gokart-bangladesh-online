@@ -23,7 +23,7 @@ export interface Result { id: number; time: number | null; bestLap: number | nul
 
 export interface State {
   screen: Screen; ready: boolean; progress: number; error: string | null;
-  level: LevelId; livery: number; quality: Quality; autoQuality: boolean; volume: number; view: View;
+  level: LevelId; livery: number; model: number; quality: Quality; autoQuality: boolean; volume: number; view: View;
   best: Partial<Record<LevelId, Best>>;
   hud: Hud | null;
   /** The player's name in races with friends. */
@@ -39,7 +39,7 @@ export interface State {
 
 const KEY = 'gokart-bangladesh';
 let state: State = {
-  screen: 'menu', ready: false, progress: 0, error: null, level: 'easy', livery: 0, quality: 'high', autoQuality: true,
+  screen: 'menu', ready: false, progress: 0, error: null, level: 'easy', livery: 0, model: 0, quality: 'high', autoQuality: true,
   volume: 0.7, view: 'chase', best: {}, name: '', link: 'off', room: null, trouble: null, owner: false, online: false, hud: null, results: [], record: { lap: false, race: false },
 };
 const initial = state;
@@ -48,9 +48,9 @@ const listeners = new Set<() => void>();
 export const get = () => state;
 export function set(patch: Partial<State>) {
   state = { ...state, ...patch };
-  if (['level', 'livery', 'quality', 'autoQuality', 'volume', 'view', 'best', 'name'].some((k) => k in patch)) {
-    const { level, livery, quality, autoQuality, volume, view, best, name } = state;
-    try { localStorage.setItem(KEY, JSON.stringify({ level, livery, quality, autoQuality, volume, view, best, name })); } catch { /* storage may be blocked */ }
+  if (['level', 'livery', 'model', 'quality', 'autoQuality', 'volume', 'view', 'best', 'name'].some((k) => k in patch)) {
+    const { level, livery, model, quality, autoQuality, volume, view, best, name } = state;
+    try { localStorage.setItem(KEY, JSON.stringify({ level, livery, model, quality, autoQuality, volume, view, best, name })); } catch { /* storage may be blocked */ }
   }
   listeners.forEach((l) => l());
 }

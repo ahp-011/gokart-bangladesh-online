@@ -18,6 +18,8 @@ export interface Player {
   id: number; name: string;
   /** Index into LIVERIES; no two players share one. */
   kart: number;
+  /** Index into MODELS. */
+  model: number;
   /** False while their connection is down. */
   here: boolean;
 }
@@ -39,16 +41,18 @@ export interface Grid {
   /** How many karts, counted from the first, are driven by people. */
   humans: number;
   names: string[]; karts: number[];
+  /** Missing from a host with an older copy of the game. */
+  models?: number[];
 }
 
 export type ToServer =
-  | { t: 'create'; name: string; kart: number }
-  | { t: 'join'; code: string; name: string; kart: number }
+  | { t: 'create'; name: string; kart: number; model?: number }
+  | { t: 'join'; code: string; name: string; kart: number; model?: number }
   /** Take your seat again after the connection dropped. The name and kart help if the room had to be reopened. */
-  | { t: 'back'; code: string; key: string; name: string; kart: number }
+  | { t: 'back'; code: string; key: string; name: string; kart: number; model?: number }
   /** Still here. */
   | { t: 'hi' }
-  | { t: 'set'; kart?: number; level?: LevelId; fill?: boolean }
+  | { t: 'set'; kart?: number; model?: number; level?: LevelId; fill?: boolean }
   | { t: 'start' } | { t: 'lobby' } | { t: 'leave' }
   /** Controls held from step `n` on. `r` puts the kart back on the track. */
   | { t: 'in'; n: number; i: [number, number, number, number]; r?: 1 };

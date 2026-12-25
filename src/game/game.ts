@@ -4,6 +4,7 @@ import type { Grid } from '@/net/protocol';
 import { Sync } from '@/net/sync';
 import { NO_INPUT } from '@/sim/kart';
 import { LIVERIES } from '@/sim/liveries';
+import { cleanModel } from '@/sim/models';
 import { COUNTDOWN, LAPS, Race, STEP, type Snap } from '@/sim/race';
 import { TRACK, at } from '@/sim/track';
 import type { LevelId } from '@/sim/levels';
@@ -32,6 +33,8 @@ export class Game {
   race: Race;
   /** Livery index and driver's name for each kart. */
   liveries: number[] = [];
+  /** Kind of kart each driver has, an index into MODELS. */
+  models: number[] = [];
   names: string[] = [];
   /** The player's kart. */
   me = 0;
@@ -43,8 +46,8 @@ export class Game {
   /** How far each kart is drawn from where it is, while a correction from the server fades out. */
   private drift: Pose[] = [];
   private karts: KartModel[] = [];
-  /** One model per livery, kept between races. */
-  private garage = new Map<number, KartModel>();
+  /** One model per livery and kind of kart, kept between races. */
+  private garage = new Map<string, KartModel>();
   private tags: { sprite: THREE.Sprite; id: number }[] = [];
   private kartRoot = new THREE.Group();
   private prev: Pose[] = [];
@@ -91,16 +94,17 @@ export class Game {
   private newRace(level: LevelId, demo: boolean) {
     const mine = get().livery, karts = [mine, ...LIVERIES.map((_, i) => i).filter((i) => i !== mine)];
     this.net = null;
-    this.setOut(new Race(level, demo ? [] : [0]), karts, karts.map((l) => LIVERIES[l].driver), 0, 0);
+    this.setOut(new Race(level, demo ? [] : [0]), karts, karts.map((l) => LIVERIES[l].driver), 0, 0, karts.map((_, i) => (i ? 0 : get().model)));
     if (demo) for (let i = 0; i < 9 / STEP; i++) this.race.step();
     return this.race;
   }
 
-  private setOut(race: Race, liveries: number[], names: string[], me: number, tagged: number) {
-    Object.assign(this, { race, liveries, names, me });
-    this.karts = liveries.map((l) => {
-      let k = this.garage.get(l);
-      if (!k) this.garage.set(l, (k = buildKart(LIVERIES[l])));
+  private setOut(race: Race, liveries: number[], names: string[], me: number, tagged: number, models: number[]) {
+    Object.assign(this, { race, liveries, names, me, models });
+    this.karts = liveries.map((l, i) => {
+      const key = `${l} ${models[i]}`;
+      let k = this.garage.get(key);
+      if (!k) this.garage.set(key, (k = buildKart(LIVERIES[l], false, models[i])));
       k.driver.forEach((d) => { d.visible = true; });
       return k;
     });
@@ -145,7 +149,8 @@ export class Game {
     if (g.me < 0) return;
     this.sound.start(get().volume);
     const net = new Sync(g, this.client.send);
-    this.setOut(net.race, g.karts, g.names, g.me, g.humans);
+    // Someone with an older copy of the game does not say which kind of kart they drive.
+    this.setOut(net.race, g.karts, g.names, g.me, g.humans, g.karts.map((_, i) => cleanModel(g.models?.[i])));
     this.net = net;
     set({ screen: 'race', online: true, level: g.level, results: [], record: { lap: false, race: false }, hud: null });
   }
@@ -153,10 +158,10 @@ export class Game {
   private idle(screen: 'menu' | 'friends') { this.sound.silence(); this.newRace(get().level, true); set({ screen, online: false, hud: null }); }
   /** Shows the chosen level and kart behind the menu. */
   preview() {
-    const { screen, room, level, livery } = get();
+    const { screen, room, level, livery, model } = get();
     if (screen !== 'menu' && screen !== 'friends') return;
     if (screen === 'friends' && room && room.level !== level) set({ level: room.level });
-    if (this.race.level.id !== get().level || this.liveries[0] !== livery) this.newRace(get().level, true);
+    if (this.race.level.id !== get().level || this.liveries[0] !== livery || this.models[0] !== model) this.newRace(get().level, true);
   }
   resume() { this.sound.start(get().volume); set({ screen: 'race' }); }
 
@@ -283,7 +288,7 @@ export class Game {
       const v = Math.min(1, Math.abs(k.speed) / 14);
       // An idling single-cylinder engine shakes the whole chassis a little.
       const buzz = Math.sin(this.time * 95 + i) * 0.0012;
-      m.chassis.rotation.set(l.roll + shiver(this.time, i) * rough * v * 2.4, 0, l.pitch + shiver(this.time, i + 9) * rough * v * 1.6);
+      m.chassis.rotation.set(l.roll * m.sway + shiver(this.time, i) * rough * v * 2.4, 0, l.pitch * m.sway + shiver(this.time, i + 9) * rough * v * 1.6);
       m.chassis.position.y = buzz + shiver(this.time, i + 17) * rough * v * 2;
     });
   }
@@ -295,10 +300,11 @@ export class Game {
     const look = new THREE.Vector3();
     let fov = 60, focus = p;
     if (idle) {
-      // Slow trackside orbit around the leading karts.
-      const lead = this.karts[this.race.order()[1]].root.position;
-      const s = this.time * 0.13, r = 6.6 + Math.sin(s * 1.7) * 1.4;
-      cam.position.set(lead.x + Math.cos(s) * r, 1.25 + 0.6 * (1 + Math.sin(s * 0.8)), lead.z + Math.sin(s) * r);
+      // Swings slowly from side to side in front of the player's kart, which leads, so that a change of kart shows.
+      const lead = p, t = this.time * 0.13, r = 6 + Math.sin(t * 1.7);
+      this.camHeading = lerpAngle(this.camHeading, heading, 1 - Math.exp(-1.6 * dt));
+      const s = this.camHeading + 0.95 * Math.sin(t * 1.5 + 0.7);
+      cam.position.set(lead.x + Math.cos(s) * r, 1.25 + 0.5 * (1 + Math.sin(t * 0.8)), lead.z + Math.sin(s) * r);
       look.set(lead.x, 0.55, lead.z); fov = 42; focus = lead;
       cam.lookAt(look);
       // Leave room for the menu panel on the left.
@@ -310,8 +316,8 @@ export class Game {
       if (cam.aspect > 1.2) cam.rotateY(-0.22);
     } else if (onboard) {
       me.root.updateMatrixWorld(true);
-      cam.position.copy(me.chassis.localToWorld(new THREE.Vector3(-0.17, 0.86, 0)));
-      me.chassis.localToWorld(look.set(4, 0.52, 0.0));
+      cam.position.copy(me.chassis.localToWorld(me.eyes.clone()));
+      me.chassis.localToWorld(look.set(4, me.eyes.y - 0.34, 0));
       cam.up.set(0, 1, 0); cam.lookAt(look);
       cam.rotateZ(-k.yaw * 0.025);
       fov = 74 + 8 * Math.min(1, Math.abs(k.speed) / 30);

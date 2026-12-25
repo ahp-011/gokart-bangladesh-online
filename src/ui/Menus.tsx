@@ -4,6 +4,7 @@ import type { Game } from '@/game/game';
 import { clock, set, useGame, type Quality } from '@/game/store';
 import { LEVELS, LEVEL_IDS, type LevelId } from '@/sim/levels';
 import { LIVERIES } from '@/sim/liveries';
+import { MODELS } from '@/sim/models';
 import { Logo } from './Logo';
 
 const HURDLES = {
@@ -54,32 +55,42 @@ export function Levels({ value, pick }: { value: LevelId; pick: (id: LevelId) =>
   );
 }
 
-export function Karts({ value, pick, taken = [] }: { value: number; pick: (i: number) => void; taken?: number[] }) {
+interface KartsProps { value: number; pick: (i: number) => void; model: number; pickModel: (i: number) => void; taken?: number[] }
+export function Karts({ value, pick, model, pickModel, taken = [] }: KartsProps) {
   return (
-    <fieldset className="liveries">
-      <legend>Your kart: {LIVERIES[value].name}</legend>
-      {LIVERIES.map((l, i) => {
-        const gone = taken.includes(i), label = gone ? `${l.name}, taken` : l.name;
-        return (
-          <label key={l.name} title={label} className={gone ? 'gone' : ''}>
-            <input type="radio" name="livery" value={i} checked={i === value} disabled={gone} aria-label={label} onChange={() => pick(i)} />
-            <i style={{ background: `linear-gradient(135deg, ${l.body} 62%, ${l.accent} 62%)` }} />
+    <>
+      <fieldset className="models">
+        <legend>Your kart</legend>
+        {MODELS.map((name, i) => (
+          <label key={name} className={i === model ? 'on' : ''}>
+            <input type="radio" name="model" value={i} checked={i === model} onChange={() => pickModel(i)} />{name}
           </label>
-        );
-      })}
-    </fieldset>
+        ))}
+      </fieldset>
+      <fieldset className="liveries" aria-label={`Colour: ${LIVERIES[value].name}`}>
+        {LIVERIES.map((l, i) => {
+          const gone = taken.includes(i), label = gone ? `${l.name}, taken` : l.name;
+          return (
+            <label key={l.name} title={label} className={gone ? 'gone' : ''}>
+              <input type="radio" name="livery" value={i} checked={i === value} disabled={gone} aria-label={label} onChange={() => pick(i)} />
+              <i style={{ background: `linear-gradient(135deg, ${l.body} 62%, ${l.accent} 62%)` }} />
+            </label>
+          );
+        })}
+      </fieldset>
+    </>
   );
 }
 
 export function Menu({ game }: { game: Game }) {
-  const level = useGame((s) => s.level), livery = useGame((s) => s.livery);
+  const level = useGame((s) => s.level), livery = useGame((s) => s.livery), model = useGame((s) => s.model);
   return (
     <div className="menu panel">
       <Logo />
-      <p className="lead">Race the Courtside track in Dhaka: three laps, six karts, and you start last.</p>
+      <p className="lead intro">Race the Courtside track in Dhaka: three laps, six karts, and you start last.</p>
 
       <Levels value={level} pick={(id) => { set({ level: id }); game.preview(); }} />
-      <Karts value={livery} pick={(i) => { set({ livery: i }); game.preview(); }} />
+      <Karts value={livery} pick={(i) => { set({ livery: i }); game.preview(); }} model={model} pickModel={(i) => { set({ model: i }); game.preview(); }} />
       <div className="go">
         <button className="primary" onClick={() => game.start()}>Start race</button>
         <button className="wide" onClick={() => set({ screen: 'friends', trouble: null })}>Race with friends</button>

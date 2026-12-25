@@ -99,8 +99,8 @@ export class Client {
     }, 2000);
   }
 
-  create() { void this.enter({ t: 'create', name: cleanName(get().name), kart: get().livery }, !SERVER); }
-  join(code: string) { void this.enter({ t: 'join', code: cleanCode(code), name: cleanName(get().name), kart: get().livery }); }
+  create() { void this.enter({ t: 'create', name: cleanName(get().name), kart: get().livery, model: get().model }, !SERVER); }
+  join(code: string) { void this.enter({ t: 'join', code: cleanCode(code), name: cleanName(get().name), kart: get().livery, model: get().model }); }
   /** After a page reload: take the same place again. */
   resume() {
     this.mine = seat.read();
@@ -117,7 +117,7 @@ export class Client {
   private back() {
     if (!this.mine) return;
     const { code, key, host } = this.mine;
-    void this.enter({ t: 'back', code, key, name: cleanName(get().name), kart: get().livery }, host);
+    void this.enter({ t: 'back', code, key, name: cleanName(get().name), kart: get().livery, model: get().model }, host);
   }
 
   private async enter(first: ToServer, host = false) {

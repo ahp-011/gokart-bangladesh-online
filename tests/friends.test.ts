@@ -87,6 +87,16 @@ describe('room', () => {
     expect(b.sync!.grid.karts).toHaveLength(6);
     expect(new Set(b.sync!.grid.karts).size).toBe(6);
   });
+  it('shows everyone which kind of kart each friend drives', () => {
+    const p = new Party(), a = p.add('A', 0, 0), b = p.add('B', 0, 0);
+    p.say(a.id, { t: 'set', model: 1 }); p.say(b.id, { t: 'set', model: 2 }); p.say(b.id, { t: 'set', model: 99 }); p.say(b.id, { t: 'set', model: 2 });
+    p.say(a.id, { t: 'start' }); p.run(200);
+    for (const x of [a, b]) {
+      const { karts, models, names } = x.sync!.grid;
+      expect(models).toHaveLength(karts.length);
+      expect([models![names.indexOf('A')], models![names.indexOf('B')], ...models!.slice(2)]).toEqual([1, 2, 0, 0, 0, 0]);
+    }
+  });
   it('can race without computer drivers, and passes the room on when the host leaves', () => {
     const p = new Party(), a = p.add('A', 0, 0), b = p.add('B', 0, 0);
     p.say(a.id, { t: 'set', fill: false }); p.say(a.id, { t: 'start' }); p.run(200);

@@ -13,14 +13,17 @@ Nothing to install and no account. You need a computer with a keyboard or a game
 
 - **A real track.** The circuit follows the shape of GoKart Courtside in Dhaka, with its tyre walls, bridge and banners.
 - **Three laps, six karts.** Alone, you start last and fight your way to the front.
+- **Three kinds of kart.** Drive the race kart, a buggy with a roll cage or a dirt kart with knobbly tyres, each in six colours. They all drive the same, so every race is fair.
 - **Three levels.** Each one is faster and has tougher hurdles.
 - **Racing with friends.** One of you gets a short code, and the others join with it from anywhere.
 - **Your best laps.** The game remembers your fastest lap on each level.
 
+![The race kart, the buggy and the dirt kart side by side on the track](docs/karts.jpg)
+
 ## How to play
 
 1. Open [the game](https://gokart-bangladesh-online.vercel.app/).
-2. Pick a level and a kart.
+2. Pick a level, a kart and its colour.
 3. Press **Start race** and wait for the green lights.
 
 | | Keyboard | Gamepad |
@@ -131,12 +134,14 @@ a program running and allows WebSockets. `render.yaml` holds the settings for Re
 | `src/server` | The optional program that runs rooms on a server. |
 | `scripts/bake-trees.mjs` | Regenerates the tree models (needs Playwright). |
 
+The race kart is built in `src/game/kartModel.ts`, and the buggy and the dirt kart in `src/game/offroad.ts`.
+
 To change difficulty, edit `src/sim/levels.ts` (speed, grip, crash penalty, rivals' pace) and
 `src/sim/obstacles.ts` (hurdle positions). The circuit is the `SURVEY` list in `src/sim/track.ts`: the real
 track, enlarged by `SCALE`.
 
 The brand is in `src/game/brand.ts` (wordmark and colours), `src/app/globals.css` (screens),
-`src/sim/liveries.ts` (karts and drivers) and `src/game/scenery.ts` (venue, signs and murals).
+`src/sim/liveries.ts` (kart colours and drivers) and `src/game/scenery.ts` (venue, signs and murals).
 
 ### How racing with friends works
 
