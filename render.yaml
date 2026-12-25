@@ -1,0 +1,10 @@
+# Settings for hosting on Render (render.com): it reads this file when you connect the repository.
+services:
+  - type: web
+    name: gokart-bangladesh
+    runtime: node
+    plan: free
+    region: singapore # the closest of their regions to Bangladesh
+    buildCommand: npm install --include=dev && npm run build:server
+    startCommand: npm run start:server
+    healthCheckPath: /health
