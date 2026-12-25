@@ -115,7 +115,8 @@ tr.me td { background: var(--ink); color: var(--yellow); font-weight: 600; }
 .times div { display: flex; justify-content: space-between; align-items: baseline; font: 500 18px/1.45 var(--head); }
 .times .now { flex-direction: column; margin-bottom: 4px; }
 .times .now dd { font: italic 800 40px/1 var(--head); }
-.map { position: absolute; left: 20px; bottom: 20px; width: 330px; filter: drop-shadow(0 1px 3px rgb(0 0 0 / .5)); }
+.map { position: absolute; left: 20px; bottom: 20px; width: 330px; }
+.meter { position: absolute; z-index: 9; top: 0; left: 50%; transform: translateX(-50%); margin: 0; padding: 5px 12px; background: rgb(0 0 0 / .75); color: #fff; font: 600 14px/1.4 ui-monospace, monospace; white-space: pre; pointer-events: none; }
 .map path { fill: none; stroke-linejoin: round; }
 .map .edge { stroke: #fff; stroke-width: 13; }
 .map .tar { stroke: #2b2e33; stroke-width: 8.5; }

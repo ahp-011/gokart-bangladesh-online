@@ -78,7 +78,8 @@ export function buildTrees(models: TreeModel[], bush: TreeModel) {
     const material = (mesh.material as THREE.MeshStandardMaterial).clone();
     if (vary) { foliage(material); material.color.set('#ffffff').multiplyScalar(1.5); material.alphaTest = 0.35; }
     const batch = new THREE.BatchedMesh(mine.length, geos.reduce((n, g) => n + g.attributes.position.count, 0), geos.reduce((n, g) => n + g.index!.count, 0), material);
-    batch.sortObjects = false;
+    // Near trees first and all of them after the ground, so that hidden leaves are not shaded.
+    batch.sortObjects = true; batch.renderOrder = 3;
     batch.castShadow = cast; batch.receiveShadow = true;
     const geometry = geos.map((g) => batch.addGeometry(g)), turn = seeded(mine.length);
     const ids = mine.map((s) => {

@@ -1,38 +1,55 @@
 /**
- * Keeps the picture smooth on slower computers. During play it only makes the picture slightly less sharp, which is
- * instant. Dropping an effect makes the browser rebuild its shaders, a visible freeze, so `heavy` asks for that and
- * the game does it between races.
+ * Keeps up with the screen on slower computers. During play it lowers the sharpness and drops the soft contact shadows,
+ * which are both instant. Dropping any other effect makes the browser rebuild its shaders, a visible freeze, so `heavy`
+ * asks for that and the game does it between races.
  */
 export class Pacer {
-  static readonly STEPS = [1, 0.85, 0.72, 0.6];
-  /** Fraction of full sharpness. */
-  scale = 1;
+  /** Sharpness, as a fraction of the full one, and whether to draw contact shadows. */
+  static readonly STEPS = [
+    { scale: 1, soft: true }, { scale: 0.9, soft: true }, { scale: 0.9, soft: false },
+    { scale: 0.8, soft: false }, { scale: 0.7, soft: false }, { scale: 0.6, soft: false },
+  ];
+  /** Past 60 pictures a second, a sharp picture is worth more than a faster one, so go no lower than this step. */
+  static readonly FAST = 3;
   heavy = false;
+  private at = 0;
   private time = 0;
   private frames = 0;
-  private before: number | null = null;
+  private longest = 0;
+  private slow = 0;
+  /** Where the search for a faster step began, and the pace there. */
+  private from: { at: number; pace: number } | null = null;
   private settled = false;
 
-  reset() { this.scale = 1; this.heavy = false; this.settled = false; this.before = null; this.pause(); }
-  /** Forget the current measurement, e.g. after a pause. */
-  pause() { this.time = 0; this.frames = 0; }
+  get scale() { return Pacer.STEPS[this.at].scale; }
+  get soft() { return Pacer.STEPS[this.at].soft; }
 
-  frame(dt: number) {
+  reset() { this.at = 0; this.heavy = false; this.settled = false; this.from = null; this.slow = 0; this.pause(); }
+  /** Forget the current measurement, e.g. after a pause. */
+  pause() { this.time = 0; this.frames = 0; this.longest = 0; }
+
+  /** Takes the length of each frame and of one refresh of the screen, in seconds. */
+  frame(dt: number, refresh = 1 / 60) {
     // One very long frame is a hidden tab or a stall elsewhere, not the usual pace.
     if (dt > 1) return this.pause();
-    this.time += dt; this.frames++;
-    if (this.time < 1.2 || this.frames < 8) return;
-    const pace = this.time / this.frames, at = Pacer.STEPS.indexOf(this.scale);
+    this.time += dt; this.frames++; this.longest = Math.max(this.longest, dt);
+    if (this.time < 0.8 || this.frames < 8) return;
+    // Leave out the longest frame, which may be a hiccup.
+    const pace = (this.time - this.longest) / (this.frames - 1);
     this.pause();
-    if (this.before !== null && pace > this.before * 0.93) {
-      // Less sharp was no faster, so the pixels are not what is slow: give the sharpness back.
-      this.scale = Pacer.STEPS[at - 1]; this.settled = true; this.before = null;
+    if (pace <= Math.max(refresh, 1 / 100) * 1.05) { this.from = null; this.slow = 0; return; }
+    if (this.settled || (!this.from && ++this.slow < 2)) return;
+    this.from ??= { at: this.at, pace };
+    const lowest = pace < 1 / 58 ? Pacer.FAST : Pacer.STEPS.length - 1;
+    // Browsers may show every second refresh until a frame is fast enough, so try every step before judging.
+    if (this.at < lowest) { this.at++; return; }
+    this.settled = true;
+    if (pace > this.from.pace * 0.93) {
+      // Less work was no faster, so the picture is not what is slow: give it back.
+      this.at = this.from.at;
       // A steady 30 frames a second is usually a power-saving limit, which no setting can lift.
       this.heavy = pace > 1 / 28;
-      return;
-    }
-    this.before = null;
-    if (pace < 1 / 47 || this.settled) return;
-    if (at < Pacer.STEPS.length - 1) { this.before = pace; this.scale = Pacer.STEPS[at + 1]; } else { this.heavy = this.settled = true; }
+    } else this.heavy = pace > 1 / 55;
+    this.from = null; this.slow = 0;
   }
 }

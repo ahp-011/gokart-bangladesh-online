@@ -477,6 +477,7 @@ function palms() {
   const m = foliage(std({ map, alphaTest: 0.4, side: THREE.DoubleSide, roughness: 0.75 }));
   const a = new THREE.InstancedMesh(trunk, std({ vertexColors: true, roughness: 0.95 }), spots.length), b = new THREE.InstancedMesh(leaf, m, spots.length), o = new THREE.Object3D();
   spots.forEach((s, i) => { o.position.set(s.x, -0.1, s.z); o.rotation.y = r() * 6.28; o.scale.setScalar(0.72 + r() * 0.55); o.updateMatrix(); a.setMatrixAt(i, o.matrix); b.setMatrixAt(i, o.matrix); });
+  b.renderOrder = 3; // after the ground, like the other leaves
   group.add(a, b);
   return shadowed(group);
 }

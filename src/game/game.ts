@@ -10,13 +10,14 @@ import type { LevelId } from '@/sim/levels';
 import type { Assets } from './assets';
 import { Sound } from './audio';
 import { Effects } from './effects';
-import { HAZE, SUN, buildGround } from './ground';
+import { HAZE, buildGround } from './ground';
 import { buildHurdles } from './hurdles';
 import { read, type Action } from './input';
 import { Pacer } from './pacer';
 import { nameTag } from './nameTag';
 import { buildKart, type KartModel } from './kartModel';
 import { buildScenery } from './scenery';
+import { SUN, shiver, steady } from './steady';
 import { get, set, type Quality, type View } from './store';
 import { buildTrees, setGround } from './trees';
 
@@ -71,7 +72,7 @@ export class Game {
     this.trees = buildTrees(assets.trees, assets.bush);
     this.tufts = ground.getObjectByName('tufts');
     this.sky = new THREE.Mesh(new THREE.SphereGeometry(1000, 48, 24).scale(-1, 1, 1), new THREE.MeshBasicMaterial({ map: assets.sky, fog: false, depthWrite: false }));
-    this.sky.renderOrder = -10;
+    this.sky.renderOrder = 4; // last, so that only the sky in view costs anything
     this.scene.environment = assets.env;
     this.scene.environmentIntensity = 0.66;
     this.scene.fog = new THREE.Fog(HAZE, 180, 1250);
@@ -190,9 +191,10 @@ export class Game {
     s.camera.updateProjectionMatrix();
   }
 
-  update(dt: number, camera: THREE.PerspectiveCamera, height: number) {
+  /** `refresh` is the time between two refreshes of the screen, which the graphics try to keep up with. */
+  update(dt: number, camera: THREE.PerspectiveCamera, height: number, refresh = 1 / 60) {
     const { screen, quality, autoQuality, ready } = get(), { net } = this, idle = screen === 'menu' || screen === 'friends';
-    if (ready && screen !== 'paused' && !document.hidden && autoQuality) this.pacer.frame(dt); else this.pacer.pause();
+    if (ready && screen !== 'paused' && !document.hidden && autoQuality) this.pacer.frame(dt, refresh); else this.pacer.pause();
     if (!autoQuality) this.pacer.reset();
     if (idle) this.lighten();
     // A long gap means the tab was hidden or the page stalled: skip it rather than race to catch up. With friends the
@@ -281,8 +283,8 @@ export class Game {
       const v = Math.min(1, Math.abs(k.speed) / 14);
       // An idling single-cylinder engine shakes the whole chassis a little.
       const buzz = Math.sin(this.time * 95 + i) * 0.0012;
-      m.chassis.rotation.set(l.roll + (Math.random() - 0.5) * rough * v * 2.4, 0, l.pitch + (Math.random() - 0.5) * rough * v * 1.6);
-      m.chassis.position.y = buzz + (Math.random() - 0.5) * rough * v * 2;
+      m.chassis.rotation.set(l.roll + shiver(this.time, i) * rough * v * 2.4, 0, l.pitch + shiver(this.time, i + 9) * rough * v * 1.6);
+      m.chassis.position.y = buzz + shiver(this.time, i + 17) * rough * v * 2;
     });
   }
 
@@ -326,16 +328,16 @@ export class Game {
     }
     if (this.shake > 0.01 && !idle) {
       const m = this.shake * 0.09;
-      cam.position.x += (Math.random() - 0.5) * m; cam.position.y += (Math.random() - 0.5) * m; cam.position.z += (Math.random() - 0.5) * m;
+      cam.position.x += shiver(this.time, 1) * m; cam.position.y += shiver(this.time, 2) * m; cam.position.z += shiver(this.time, 3) * m;
     }
     this.shake *= Math.exp(-6 * dt);
     cam.near = onboard ? 0.05 : 0.2;
     cam.fov += (fov - cam.fov) * (this.shots++ < 2 ? 1 : 1 - Math.exp(-5 * dt));
     cam.updateProjectionMatrix();
-    // Shadows cover the area in view, snapped to whole texels so that they do not crawl.
-    const ahead = cam.getWorldDirection(look).setY(0).normalize(), texel = 0.05;
-    const x = Math.round((focus.x + ahead.x * 22) / texel) * texel, z = Math.round((focus.z + ahead.z * 22) / texel) * texel;
-    this.sun.target.position.set(x, 0, z);
+    // Shadows cover the area in view.
+    const ahead = cam.getWorldDirection(look).setY(0).normalize(), { camera: area, mapSize } = this.sun.shadow;
+    this.sun.target.position.set(focus.x + ahead.x * 22, 0, focus.z + ahead.z * 22);
+    steady(this.sun.target.position, SUN, (area.right - area.left) / mapSize.x);
     this.sun.position.copy(this.sun.target.position).addScaledVector(SUN, 80);
   }
 

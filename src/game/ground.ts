@@ -5,7 +5,6 @@ import { COAL, YELLOW } from './brand';
 import { canvasTexture, merge, tint, box } from './shapes';
 import { seeded } from './random';
 
-export const SUN = new THREE.Vector3(Math.cos(0.623) * 0.66, 0.752, Math.sin(0.623) * 0.66).normalize();
 export const HAZE = new THREE.Color('#b9cbdc');
 
 /** Middle of the venue. Everything beyond `flat` metres of it is open country. */
@@ -204,10 +203,15 @@ function tufts() {
 }
 
 export function buildGround(t: Textures) {
-  for (const x of [...t.asphalt, ...t.dirt, t.grass]) { x.wrapS = x.wrapT = THREE.RepeatWrapping; x.anisotropy = 12; }
+  for (const x of [...t.asphalt, ...t.dirt, t.grass]) { x.wrapS = x.wrapT = THREE.RepeatWrapping; x.anisotropy = 4; }
+  // The colour needs the sharpest far view; the bumps and the shine do not.
+  t.asphalt[0].anisotropy = t.dirt[0].anisotropy = 8;
   t.asphalt[0].colorSpace = t.dirt[0].colorSpace = t.grass.colorSpace = THREE.SRGBColorSpace;
   const group = new THREE.Group();
-  group.add(soil(t), apron(t), road(t), lines(), markings(), tufts());
+  const earth = soil(t), slabs = apron(t), tar = road(t);
+  // The ground fills half the picture and lies behind everything else, so draw it late: only what stays in view is shaded.
+  earth.renderOrder = 2; tar.renderOrder = 1; slabs.children.forEach((o) => { o.renderOrder = 1; });
+  group.add(earth, slabs, tar, lines(), markings(), tufts());
   group.traverse((o) => { o.receiveShadow = true; });
   return group;
 }
